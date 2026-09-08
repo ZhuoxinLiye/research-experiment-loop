@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Handoff"
+  short_description: "Carry long-running research across AI conversations"
+  default_prompt: "Use $handoff to checkpoint or resume a long research experiment from docs/handoffs/."

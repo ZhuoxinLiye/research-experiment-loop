@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Grill"
+  short_description: "Sharpen and record evidence-backed research decisions"
+  default_prompt: "Use $research-grill to stress-test this research direction and record the resulting decisions."
