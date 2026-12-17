@@ -1,6 +1,17 @@
 This project includes wording adapted from Matt Pocock's skills project:
 https://github.com/mattpocock/skills
 
-The adapted source project is licensed under the MIT License. Its copyright
-notice is retained here for attribution. The new research workflow material is
-Copyright (c) 2026 Zhuoxin Liye and licensed under this repository's LICENSE.
+The adapted skills are .agents/skills/grilling, .agents/skills/grill-with-docs
+and .agents/skills/domain-modeling. The adapted source project is licensed under
+the MIT License. Its copyright notice is retained here for attribution. The new
+research workflow material is Copyright (c) 2026 Zhuoxin Liye and licensed under
+this repository's LICENSE.
+
+Registrations use the change-directory layout of OpenSpec
+(https://github.com/Fission-AI/OpenSpec). OpenSpec's tools and documentation are
+not redistributed with this repository; the built-in structural check in
+scripts/ops/validate_research_loop.py is an independent implementation.
+
+The literature skills borrow their reading method from Mortimer J. Adler's
+"How to Read a Book" (syntopical reading) and S. Keshav's "How to Read a Paper"
+(the three-pass method); only the ideas are used, no text is reproduced.

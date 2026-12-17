@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Literature Claims"
+  short_description: "Build verified claim cards and cross-paper consensus from full text"
+  default_prompt: "Use $research-literature-claims to read the paper's full text and build a claim card with located quotes."

@@ -2,6 +2,12 @@ __pycache__/
 *.py[cod]
 .venv/
 .pytest_cache/
+*.suite-new
+.research-loop/
+# This repository ships the suite, not a research project: results, handoffs and
+# registrations produced while trying it out here are never committed.
 experiment_logs/
 docs/handoffs/
-openspec/changes/
+docs/research/
+docs/literature/
+openspec/

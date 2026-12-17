@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Init"
+  short_description: "Set a repository up for the research skills by asking only what the user must decide"
+  default_prompt: "Use $research-init to initialize the research workflow in this repository."

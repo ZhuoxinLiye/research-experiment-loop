@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Close Reading"
+  short_description: "Read a paper with the user unit by unit at a chosen intensity"
+  default_prompt: "Use $research-close-reading to read this paper with me from the beginning at intensity 1."

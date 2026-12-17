@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title>Does Input Scaling Help a Nearest-Centroid Classifier?</title></head>
+<body>
+<div class="ltx_page_main"><div class="ltx_page_content">
+<article class="ltx_document">
+<h1 class="ltx_title ltx_title_document">Does Input Scaling Help a Nearest-Centroid Classifier?</h1>
+<div class="ltx_abstract">
+<h6 class="ltx_title ltx_title_abstract">Abstract</h6>
+<p class="ltx_p" id="id1.1">We test whether standardizing inputs changes the accuracy of a nearest-centroid classifier on synthetic data.</p>
+</div>
+<section class="ltx_section" id="S1">
+<h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">1 </span>Introduction</h2>
+<div class="ltx_para" id="S1.p1">
+<p class="ltx_p" id="S1.p1.1">Scaling inputs is widely assumed to help distance-based classifiers<span class="ltx_note ltx_role_footnote" id="footnote1"><sup class="ltx_note_mark">1</sup><span class="ltx_note_outer"><span class="ltx_note_content"><sup class="ltx_note_mark">1</sup>The assumption is rarely tested on matched seeds.</span></span></span>. Across twenty seeds we observe a mean gain of <math alttext="0.14" display="inline"><mn>0.14</mn></math> in accuracy, but only when one feature has a much larger variance than the others.</p>
+</div>
+<div class="ltx_para" id="S1.p2">
+<p class="ltx_p" id="S1.p2.1">Our contributions are as follows.</p>
+<ul class="ltx_itemize" id="S1.I1">
+<li class="ltx_item" id="S1.I1.i1"><div class="ltx_para" id="S1.I1.i1.p1"><p class="ltx_p" id="S1.I1.i1.p1.1">We establish a paired comparison in which both conditions share data and seeds.</p></div></li>
+</ul>
+</div>
+</section>
+<section class="ltx_section" id="S2">
+<h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">2 </span>Results</h2>
+<div class="ltx_para" id="S2.p1">
+<p class="ltx_p" id="S2.p1.1">Table 1 reports accuracy by condition. The gain does not appear when all features share one scale.</p>
+</div>
+<figure class="ltx_table" id="S2.T1">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">Table 1: </span>Accuracy by condition.</figcaption>
+<table class="ltx_tabular">
+<tr class="ltx_tr"><th class="ltx_td ltx_th">Condition</th><th class="ltx_td ltx_th">Accuracy</th></tr>
+<tr class="ltx_tr"><td class="ltx_td">raw</td><td class="ltx_td">0.71</td></tr>
+<tr class="ltx_tr"><td class="ltx_td">standardized</td><td class="ltx_td">0.85</td></tr>
+</table>
+</figure>
+<table class="ltx_equation ltx_eqn_table" id="S2.E1">
+<tr><td class="ltx_eqn_cell"><math alttext="d=a_{s}-a_{r}" display="block"><mi>d</mi></math></td><td><span class="ltx_tag ltx_tag_equation">(1)</span></td></tr>
+</table>
+<figure class="ltx_figure" id="S2.F1">
+<img src="x1.png" alt="plot"/>
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_figure">Figure 1: </span>Paired differences per seed.</figcaption>
+</figure>
+</section>
+<section class="ltx_bibliography" id="bib">
+<h2 class="ltx_title ltx_title_bibliography">References</h2>
+<ul class="ltx_biblist">
+<li class="ltx_bibitem" id="bib.bib1"><span class="ltx_bibblock">A. Author and B. Author. A prior study of feature scaling. 2020.</span></li>
+</ul>
+</section>
+</article>
+</div></div>
+</body>
+</html>

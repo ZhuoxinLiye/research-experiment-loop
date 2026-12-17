@@ -1,0 +1,5 @@
+#!/bin/sh
+# Optional commit guard; enable with: git config core.hooksPath scripts/hooks/git
+# RESEARCH_LOOP_PYTHON selects the interpreter (it needs PyYAML).
+# A commit that touches research state must also pass the document check (--documents).
+exec "${RESEARCH_LOOP_PYTHON:-python3}" scripts/ops/check_research_commit.py --documents

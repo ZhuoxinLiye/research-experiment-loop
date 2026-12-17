@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Validate research state references and transitions; never run experiments.
 
-Requires PyYAML and the repository's OpenSpec CLI. Semantic/scientific review
-still requires reading the linked evidence. --handoff also checks Git tracking.
+Requires PyYAML. The project profile (docs/research/PROFILE.md) decides whether
+registrations are validated by the OpenSpec CLI or by the built-in structural
+check, and whether GitBook navigation is part of a handoff. Semantic/scientific
+review still requires reading the linked evidence. --handoff also checks Git
+tracking.
 """
 from __future__ import annotations
 
@@ -17,10 +20,14 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from research_profile import PROFILE_PATH, load_profile, profile_errors  # noqa: E402
+
 
 SKILLS = ("loop", "plan", "register", "run", "review", "reconcile")
 WORKFLOW_FILES = (
     ".agents/skills/research-grill/SKILL.md",
+    ".agents/skills/research-init/SKILL.md",
     ".agents/skills/handoff/SKILL.md",
     ".agents/skills/handoff/references/packet-template.md",
     *(
@@ -29,11 +36,20 @@ WORKFLOW_FILES = (
                      "execution-and-reproducibility", "result-brief-template",
                      "scenario-matrix", "history-audit")
     ),
-    ".claude/skills/grill-with-docs/SKILL.md",
-    ".claude/skills/grilling/SKILL.md",
-    ".claude/skills/domain-modeling/SKILL.md",
-    ".claude/skills/domain-modeling/ADR-FORMAT.md",
-    ".claude/skills/domain-modeling/CONTEXT-FORMAT.md",
+    ".agents/skills/grill-with-docs/SKILL.md",
+    ".agents/skills/grilling/SKILL.md",
+    ".agents/skills/domain-modeling/SKILL.md",
+    ".agents/skills/domain-modeling/ADR-FORMAT.md",
+    ".agents/skills/domain-modeling/CONTEXT-FORMAT.md",
+    ".agents/skills/research-literature-claims/SKILL.md",
+    *(
+        f".agents/skills/research-literature-claims/references/{name}.md"
+        for name in ("claim-card", "reading-checks", "consensus")
+    ),
+    ".agents/skills/research-close-reading/SKILL.md",
+    ".agents/skills/research-close-reading/references/ledger-template.md",
+    "scripts/literature/fetch_paper.py",
+    "scripts/literature/check_quotes.py",
 )
 DOC_KEYS = {
     "CURRENT.md": {"status", "last_updated", "active_change", "active_changes", "current_plan", "current_next_action", "blocked_by"},
@@ -63,10 +79,41 @@ CURRENT_STATES = {
     "superseded": "reviewing", "abandoned": "reviewing",
 }
 UNSET = {"", "none", "unknown", "not_started", "not_recomputed"}
+LEVELS = ("R0", "R1", "R2", "R3")
 
 
 def unset(value: object) -> bool:
     return value is None or (isinstance(value, str) and value.strip() in UNSET)
+
+
+def direction_digests(front: dict, body: str) -> tuple[str, str]:
+    """What a declaration about the direction page covers: (question and paper position, the whole page).
+
+    Whitespace and ``last_updated`` do not count, so re-wrapping a paragraph is not a change of direction
+    (all whitespace is dropped: Chinese text wraps without spaces).
+    """
+    core = "\n".join("".join(str(front.get(key, "")).split()) for key in ("research_question", "paper_position"))
+    page = "\n".join((core, "".join(str(front.get("status", "")).split()), "".join(body.split())))
+    return hashlib.sha256(core.encode("utf-8")).hexdigest(), hashlib.sha256(page.encode("utf-8")).hexdigest()
+
+
+def direction_errors(root: Path, front: dict) -> list[str]:
+    """A direction page that carries a declaration has not changed since, and its basis exists."""
+    if "direction_sha256" not in front:
+        return []  # a page from before the declaration existed; research_context.py lists it as open
+    found: list[str] = []
+    try:
+        text = (root / "docs/research/DIRECTION.md").read_text(encoding="utf-8")
+    except OSError:
+        return found
+    match = re.match(r"\A---\r?\n.*?\r?\n---(?:\r?\n|$)", text, re.S)
+    if match and direction_digests(front, text[match.end():])[1] != front.get("direction_sha256"):
+        found.append("DIRECTION: the page changed since its literature basis was declared; say how the change stands to the "
+                     "literature with scripts/ops/research_state.py direction (--literature SURVEY | --literature-skipped PATH | --same-direction)")
+    for key in ("literature_ref", "literature_skip_ref"):
+        if not unset(front.get(key)):
+            reference(root, front[key], f"DIRECTION.{key}", found)
+    return found
 
 
 def load_mapping(path: Path, errors: list[str], frontmatter: bool = True) -> dict:
@@ -119,11 +166,88 @@ def protocol_digest(change_dir: Path) -> str:
     return digest.hexdigest()
 
 
-def validate(root: Path, *, check_openspec: bool = True, handoff: bool = False) -> tuple[list[str], list[str]]:
+REQUIREMENT_SECTION = re.compile(r"^## (ADDED|MODIFIED|REMOVED|RENAMED) Requirements[ \t]*$", re.M)
+SLOT_MARKERS = ("【待填】", "[TO FILL]")  # what research_register.py leaves in a template slot nobody has filled
+
+
+def structure_errors(change_dir: Path, label: str) -> list[str]:
+    """Built-in check for registrations kept without the OpenSpec CLI.
+
+    It enforces the part of the OpenSpec change layout this workflow relies on:
+    every spec names its requirement delta, every added or modified requirement
+    is normative and has a scenario, tasks are checkable items, and no template
+    slot is left unfilled.
+    """
+    errors = []
+    requirements = 0
+    for spec in sorted((change_dir / "specs").glob("*/spec.md")):
+        text = spec.read_text(encoding="utf-8")
+        name = f"{label}: {spec.relative_to(change_dir).as_posix()}"
+        pieces = REQUIREMENT_SECTION.split(text)
+        if len(pieces) == 1:
+            errors.append(f"{name} needs a '## ADDED/MODIFIED/REMOVED/RENAMED Requirements' section")
+        for kind, body in zip(pieces[1::2], pieces[2::2]):
+            for block in re.split(r"^### Requirement:", body, flags=re.M)[1:]:
+                requirements += 1
+                title = block.strip().splitlines()[0].strip() if block.strip() else "(untitled)"
+                if kind in {"ADDED", "MODIFIED"}:
+                    if not re.search(r"^#### Scenario:", block, re.M):
+                        errors.append(f"{name}: requirement '{title}' has no '#### Scenario:'")
+                    if not re.search(r"\b(SHALL|MUST)\b", block):
+                        errors.append(f"{name}: requirement '{title}' must state SHALL or MUST")
+    if not requirements:
+        errors.append(f"{label}: no '### Requirement:' in any spec")
+    tasks = change_dir / "tasks.md"
+    if tasks.is_file() and not re.search(r"^- \[[ xX]\] ", tasks.read_text(encoding="utf-8"), re.M):
+        errors.append(f"{label}: tasks.md has no '- [ ]' item")
+    for path in (change_dir / "proposal.md", change_dir / "design.md", tasks, *sorted((change_dir / "specs").glob("*/spec.md"))):
+        if path.is_file():
+            left = sum(path.read_text(encoding="utf-8").count(marker) for marker in SLOT_MARKERS)
+            if left:
+                errors.append(f"{label}: {path.relative_to(change_dir).as_posix()} has {left} unfilled slot(s)")
+    return errors
+
+
+def registration_errors(root: Path, change_dir: Path, change_id: str, registration: str,
+                        check_openspec: bool = True) -> list[str]:
+    """Problems with one registration: the built-in structural check, or the OpenSpec CLI's verdict."""
+    if registration == "plain":
+        return structure_errors(change_dir, change_id)
+    if not check_openspec:
+        return []
+    env = {**os.environ, "OPENSPEC_TELEMETRY": "0"}
+    try:
+        command = subprocess.run(
+            ["openspec", "validate", change_id, "--type", "change", "--strict", "--no-interactive"],
+            cwd=root, env=env, capture_output=True, text=True, timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return [f"{change_id}: cannot validate OpenSpec: {exc}"]
+    if command.returncode:
+        return [f"{change_id}: OpenSpec validation failed: {(command.stderr or command.stdout).strip()}"]
+    return []
+
+
+def validate(root: Path, *, check_openspec: bool = True, handoff: bool = False,
+             registration: str | None = None) -> tuple[list[str], list[str]]:
+    """``check_openspec=False`` skips the external CLI; ``registration`` overrides the profile."""
     root = root.resolve()
     errors: list[str] = []
     warnings: list[str] = []
     checked_paths: set[Path] = set()
+    try:
+        profile = load_profile(root)
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        errors.append(str(exc))
+        profile = {"registration": "openspec", "navigation": "none", "initialized": False}
+    if profile.get("initialized"):
+        checked_paths.add(root / PROFILE_PATH)
+        errors.extend(profile_errors(profile))
+    else:
+        warnings.append("No docs/research/PROFILE.md; legacy defaults apply. Run the research-init skill to record project decisions.")
+    registration = registration or profile.get("registration")
+    # A project that never recorded a minimum keeps closing plans the way it always did.
+    minimum = profile.get("minimum_reproducibility") if profile.get("initialized") else None
     docs = {}
     for name, keys in DOC_KEYS.items():
         path = root / "docs/research" / name
@@ -132,6 +256,7 @@ def validate(root: Path, *, check_openspec: bool = True, handoff: bool = False) 
         missing = keys - docs[name].keys()
         if missing:
             errors.append(f"{name}: missing fields {', '.join(sorted(missing))}")
+    errors.extend(direction_errors(root, docs["DIRECTION.md"]))
     for suffix in SKILLS:
         name = f"research-experiment-{suffix}"
         path = root / ".agents/skills" / name / "SKILL.md"
@@ -199,23 +324,28 @@ def validate(root: Path, *, check_openspec: bool = True, handoff: bool = False) 
                     reference(root, str((change_dir / name).relative_to(root)), f"{change_id}.{name}", errors)
                 if not list((change_dir / "specs").glob("*/spec.md")):
                     errors.append(f"{change_id}: missing spec delta")
-                if check_openspec:
-                    env = {**os.environ, "OPENSPEC_TELEMETRY": "0"}
-                    try:
-                        command = subprocess.run(
-                            ["openspec", "validate", change_id, "--type", "change", "--strict", "--no-interactive"],
-                            cwd=root, env=env, capture_output=True, text=True, timeout=30,
-                        )
-                        if command.returncode:
-                            errors.append(f"{change_id}: OpenSpec validation failed: {(command.stderr or command.stdout).strip()}")
-                    except (OSError, subprocess.TimeoutExpired) as exc:
-                        errors.append(f"{change_id}: cannot validate OpenSpec: {exc}")
+                errors.extend(registration_errors(root, change_dir, change_id, registration, check_openspec))
             if status in {"frozen", "active", "completed"}:
                 if plan.get("design_confirmed") is not True or plan.get("protocol_frozen") is not True:
                     errors.append(f"{experiment_id}: {status} lacks design confirmation/protocol freeze")
                 decision = reference(root, plan.get("design_decision_ref"), f"{experiment_id}.design_decision_ref", errors)
                 if decision:
                     checked_paths.add(decision)
+                if plan.get("direction_change") is True:  # recorded at the freeze; plans frozen before the gate carry no such field
+                    grounds = [key for key in ("literature_ref", "literature_skip_ref") if not unset(plan.get(key))]
+                    if not grounds:
+                        errors.append(f"{experiment_id}: a change of direction is frozen without a literature survey or a recorded skip")
+                    for key in grounds:
+                        decision = reference(root, plan.get(key), f"{experiment_id}.{key}", errors)
+                        if decision:
+                            checked_paths.add(decision)
+                elif plan.get("direction_change") is False and unset(plan.get("continues_direction_of")):
+                    errors.append(f"{experiment_id}: recorded as continuing an earlier direction, but not which one (continues_direction_of)")
+                # an amended protocol keeps the hashes it replaced; each amendment names the user's decision
+                for amendment in plan.get("amendment_decision_refs") or []:
+                    decision = reference(root, amendment, f"{experiment_id}.amendment_decision_refs", errors)
+                    if decision:
+                        checked_paths.add(decision)
                 try:
                     if plan.get("protocol_sha256") != protocol_digest(change_dir):
                         errors.append(f"{experiment_id}: frozen protocol hash mismatch")
@@ -230,8 +360,18 @@ def validate(root: Path, *, check_openspec: bool = True, handoff: bool = False) 
                 path = reference(root, plan.get(key), f"{experiment_id}.{key}", errors)
                 if path:
                     checked_paths.add(path)
-            if plan.get("reproducibility_level") not in {"R0", "R1", "R2", "R3"}:
+            level = plan.get("reproducibility_level")
+            if level not in LEVELS:
                 errors.append(f"{experiment_id}: completed plan lacks a reproducibility level")
+            elif minimum in LEVELS and LEVELS.index(level) < LEVELS.index(minimum):
+                exception = plan.get("reproducibility_exception_ref")
+                if unset(exception):
+                    errors.append(f"{experiment_id}: completed at {level}, below the project's minimum {minimum}; "
+                                  "reach the minimum or record the user's exception in reproducibility_exception_ref")
+                else:
+                    path = reference(root, exception, f"{experiment_id}.reproducibility_exception_ref", errors)
+                    if path:
+                        checked_paths.add(path)
 
     if plans:
         primary = by_experiment.get(index.get("primary_experiment"))
@@ -292,7 +432,11 @@ def validate(root: Path, *, check_openspec: bool = True, handoff: bool = False) 
                 errors.append(f"{run_id}: manifest {key} differs from run index")
         if plan and manifest.get("experiment_id") != plan.get("experiment_id"):
             errors.append(f"{run_id}: manifest experiment_id differs from plan")
-        if plan and manifest.get("protocol_sha256") != plan.get("protocol_sha256"):
+        # Runs started before a recorded amendment keep the hash they ran under.
+        allowed_hashes = {plan.get("protocol_sha256"), plan.get("original_protocol_sha256")} if plan else set()
+        if plan:
+            allowed_hashes |= set(plan.get("prior_protocol_sha256s") or [])
+        if plan and manifest.get("protocol_sha256") not in allowed_hashes - {None}:
             errors.append(f"{run_id}: manifest protocol hash differs from frozen plan")
         identity = {"git_commit", "branch", "git_dirty", "config_hash", "data_revision", "env_lock", "server_id", "gpu_info", "seed", "command", "cwd", "log_path", "artifact_path"}
         for key in identity:
@@ -336,12 +480,14 @@ def validate(root: Path, *, check_openspec: bool = True, handoff: bool = False) 
 
     if handoff:
         navigation = root / "scripts/gitbook/generate_navigation.py"
-        for value in ("AGENTS.md", "scripts/ops/validate_research_loop.py",
-                      "scripts/gitbook/generate_navigation.py", "docs/SUMMARY.md"):
+        dependencies = ["AGENTS.md", "scripts/ops/validate_research_loop.py"]
+        if profile.get("navigation") == "gitbook":
+            dependencies += ["scripts/gitbook/generate_navigation.py", "docs/SUMMARY.md"]
+        for value in dependencies:
             path = reference(root, value, "handoff dependency", errors)
             if path:
                 checked_paths.add(path)
-        if navigation.is_file():
+        if profile.get("navigation") == "gitbook" and navigation.is_file():
             result = subprocess.run([sys.executable, str(navigation), "--space", "docs", "--check"], cwd=root, capture_output=True, text=True)
             if result.returncode:
                 errors.append(f"handoff: stale GitBook navigation: {result.stdout.strip()}")

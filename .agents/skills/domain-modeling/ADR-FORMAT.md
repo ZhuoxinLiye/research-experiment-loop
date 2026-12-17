@@ -41,15 +41,15 @@ If a decision is easy to reverse, skip it — you'll just reverse it. If it's no
 
 ### What qualifies — engineering
 
-- **Architectural shape.** "Selectors are pluggable behind a single interface." "Stage I and Stage II are decoupled."
+- **Architectural shape.** "Rerankers are pluggable behind a single interface." "Retrieval and reranking are decoupled."
 - **Technology choices that carry lock-in.** Backbone model, eval harness, benchmark suite versions. Not every library — just the ones that would take weeks to swap out.
 - **Deliberate deviations from the obvious path.** Anything where a reasonable reader would assume the opposite. These stop the next person from "fixing" something that was deliberate.
-- **Constraints not visible in the code.** "Evals must run on a single 24GB GPU." "The camera-ready is frozen; tex/acm is archive-only."
+- **Constraints not visible in the code.** "Evals must run on a single 24GB GPU." "The camera-ready is frozen; its tex directory is archive-only."
 
 ### What qualifies — research (the categories that get re-litigated without a record)
 
 - **Evaluation-protocol decisions.** How padding is handled, seed policy, which split, CI clustering unit (per-question vs per-image), multiple-comparison policy. These silently change every downstream number.
-- **Hyperparameter freezes.** "λ_r = 0.2, frozen after the gate0 sweep" — with the evidence path. Prevents endless re-tuning and post-hoc cherry-picking.
-- **Killed directions / negative results.** "Anti-hub selection is dead: 7 losses, 1 tie, 0 wins across the ρ matrix" — the explicit no-s stop a dead idea from being quietly revived three months later. This is the single highest-value ADR category in a research repo.
+- **Hyperparameter freezes.** "temperature = 0.7, frozen after the pilot sweep" — with the evidence path. Prevents endless re-tuning and post-hoc cherry-picking.
+- **Killed directions / negative results.** "Query expansion is dead: 7 losses, 1 tie, 0 wins across the model × dataset matrix" — the explicit no-s stop a dead idea from being quietly revived three months later. This is the single highest-value ADR category in a research repo.
 - **Claim-scoping decisions.** What the paper deliberately does NOT claim (e.g. "we make no per-category claims; per-category cells don't survive Bonferroni"). Protects against scope creep during writing and rebuttal.
 - **Rejected alternatives when the rejection is non-obvious.** If you considered a fusion/ensemble and killed it because the headroom was resampling noise, record it — otherwise someone will propose it again.

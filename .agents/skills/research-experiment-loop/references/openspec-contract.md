@@ -1,13 +1,13 @@
-# OpenSpec 合同
+# 登记合同
 
-OpenSpec 记录实验意图、执行合同和可验证任务；raw artifact、manifest、report 和当前状态仍各有自己的 owner。每个实验一个 change，change ID 不能复用给不同假设或不同数据口径。
+登记记录实验意图、执行合同和可验证任务，采用 OpenSpec 的 change 目录结构。项目配置决定用 OpenSpec CLI 还是本套件的轻量方式（见文末）；下文以 OpenSpec 方式叙述，两种方式的文件要求相同。raw artifact、manifest、report 和当前状态仍各有自己的 owner。每个实验一个 change，change ID 不能复用给不同假设或不同数据口径。
 
 ## 首次初始化与创建顺序
 
 在仓库根目录确认 `openspec` 可执行后，严格按这个顺序执行：
 
 ```bash
-openspec init --tools claude,codex         # 只在仓库还没有 openspec/ 时执行；按客户端选择工具
+openspec init --tools <客户端>             # 只在仓库还没有 openspec/ 时执行；按使用的客户端填 claude、codex 等
 openspec new change <stable-slug> --schema spec-driven
 openspec instructions proposal --change <stable-slug>
 openspec instructions specs --change <stable-slug>
@@ -40,3 +40,17 @@ openspec validate <id> --type change --strict --no-interactive
 冻结后改变假设、比较臂、指标、数据口径、seed、层位或停止规则，必须回到 plan/grill；若改变研究问题或导致旧结果不再可比，创建新 change 并把旧 change 标为 `superseded`。
 
 在 `ACTIVE_PLAN.md`、`PROGRESS.md` 和 run manifest 中写入 change ID；在 change 的 README/result 中反向链接这三类事实源。OpenSpec archive 之后仍保留链接，不能删除历史。
+
+## 轻量方式
+
+项目配置为 `registration: plain` 时不需要 OpenSpec CLI：
+
+```bash
+python3 scripts/ops/research_register.py new <stable-slug>     # 生成四份模板
+python3 scripts/ops/research_register.py check <stable-slug>   # 结构检查
+python3 scripts/ops/research_register.py digest <stable-slug>  # 冻结用的 protocol_sha256
+```
+
+目录仍是 `openspec/changes/<stable-slug>/`，必需 artifact、ID 规则、冻结和替代规则与上文相同。状态 `openspec_proposed`、`openspec_validated` 和字段 `openspec_change_id`、`openspec_validation` 照常使用，含义是“已登记”和“登记校验通过”。
+
+模板里的占位标记没有填完时，结构检查不通过。内置检查覆盖本流程依赖的部分：每个 spec 有 requirement delta；新增或修改的 requirement 写明 SHALL 或 MUST，并至少有一个 scenario；tasks 是可勾选的条目。按模板填好的登记同样能通过 `openspec validate --strict`，所以以后安装 OpenSpec CLI、把项目配置改为 `openspec` 即可，已有登记不用迁移。

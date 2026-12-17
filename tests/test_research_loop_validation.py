@@ -137,7 +137,7 @@ class ResearchLoopValidationTest(unittest.TestCase):
         self.assertTrue(self.errors())
 
     def test_missing_grill_or_workflow_reference_fails(self):
-        for name in (".claude/skills/grilling/SKILL.md",
+        for name in (".agents/skills/grilling/SKILL.md",
                      ".agents/skills/research-experiment-loop/references/document-contracts.md"):
             with self.subTest(name=name):
                 (self.root / name).unlink()
@@ -285,6 +285,89 @@ class ResearchLoopValidationTest(unittest.TestCase):
                          reproducibility_path="docs/reproduction.md", reproducibility_level="R1")
         self.write("docs/findings.md", "Scope-bounded findings with source artifacts\n")
         self.write("docs/reproduction.md", "Independent recompute command and differences\n")
+        self.flush()
+        self.assertEqual(self.errors(), [])
+
+
+    def write_profile(self, **overrides):
+        fields = {"registration": "plain", "navigation": "none", "language": "zh",
+                  "minimum_reproducibility": "R1", "experiment_log_hook": False, "commit_guard": False,
+                  "literature_gate": True, "python": "python3", **overrides}
+        self.write_frontmatter("docs/research/PROFILE.md", fields)
+
+    def test_plain_registration_checks_structure_without_the_cli(self):
+        self.write_profile()
+        errors = "\n".join(validator.validate(self.root)[0])
+        self.assertIn("needs a '## ADDED/MODIFIED/REMOVED/RENAMED Requirements' section", errors)
+        self.assertIn("tasks.md has no '- [ ]' item", errors)
+        self.write(f"openspec/changes/{self.change}/tasks.md", "## 1. Check\n\n- [ ] 1.1 Verify row counts\n")
+        self.write(f"openspec/changes/{self.change}/specs/audit/spec.md",
+                   "## ADDED Requirements\n\n### Requirement: Paired comparison\nThe analysis compares conditions.\n")
+        errors = "\n".join(validator.validate(self.root)[0])
+        self.assertIn("has no '#### Scenario:'", errors)
+        self.assertIn("must state SHALL or MUST", errors)
+        self.write(f"openspec/changes/{self.change}/specs/audit/spec.md",
+                   "## ADDED Requirements\n\n### Requirement: Paired comparison\nThe analysis SHALL pair by seed.\n\n"
+                   "#### Scenario: Same seeds\n- **WHEN** two conditions run\n- **THEN** they share seeds\n")
+        self.assertEqual(validator.validate(self.root)[0], [])
+
+    def test_removed_requirement_needs_no_scenario(self):
+        self.write_profile()
+        self.write(f"openspec/changes/{self.change}/tasks.md", "- [x] 1.1 Done\n")
+        self.write(f"openspec/changes/{self.change}/specs/audit/spec.md",
+                   "## REMOVED Requirements\n\n### Requirement: Old metric\n**Reason**: replaced.\n")
+        self.assertEqual(validator.validate(self.root)[0], [])
+
+    def test_profile_values_are_validated(self):
+        self.write_profile(registration="spreadsheet", literature_gate="sometimes")
+        errors = "\n".join(validator.validate(self.root, check_openspec=False)[0])
+        self.assertIn("registration must be one of", errors)
+        self.assertIn("literature_gate must be true or false", errors)
+
+    def test_missing_profile_is_a_note_not_an_error(self):
+        errors, notes = validator.validate(self.root, check_openspec=False)
+        self.assertEqual(errors, [])
+        self.assertIn("PROFILE.md", "\n".join(notes))
+
+    def test_handoff_needs_navigation_only_when_the_profile_publishes_one(self):
+        self.write_profile(registration="openspec")
+        self.write("AGENTS.md", "# Fixture\n")
+        self.write("scripts/ops/validate_research_loop.py", "# Fixture\n")
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True, capture_output=True)
+        subprocess.run(["git", "add", "."], cwd=self.root, check=True, capture_output=True)
+        self.assertEqual(validator.validate(self.root, check_openspec=False, handoff=True)[0], [])
+        self.write_profile(registration="openspec", navigation="gitbook")
+        subprocess.run(["git", "add", "."], cwd=self.root, check=True, capture_output=True)
+        errors = "\n".join(validator.validate(self.root, check_openspec=False, handoff=True)[0])
+        self.assertIn("docs/SUMMARY.md", errors)
+
+
+    def complete(self, level):
+        self.start_run()
+        self.write("runs/run-a/report.md", "Observed difference and its interval\n")
+        self.write("runs/run-a/reproducibility.md", "Recomputation command, inputs and differences\n")
+        self.plan.update(status="completed", findings_path="runs/run-a/report.md",
+                         reproducibility_path="runs/run-a/reproducibility.md", reproducibility_level=level)
+        self.index["status"] = "completed"
+        self.current["status"] = "reviewing"
+        self.run["status"] = self.manifest["status"] = "completed"
+        self.progress["status"] = "completed"
+        self.write_manifest()
+        self.flush()
+
+    def test_completed_plan_must_reach_the_projects_minimum_or_cite_an_exception(self):
+        self.complete("R0")
+        self.assertEqual(self.errors(), [])  # no profile: no minimum was ever recorded
+        self.write_profile(registration="openspec", minimum_reproducibility="R1")
+        self.assertIn("completed at R0, below the project's minimum R1", "\n".join(self.errors()))
+        self.plan["reproducibility_exception_ref"] = "runs/run-a/missing.md"
+        self.flush()
+        self.assertIn("reproducibility_exception_ref: missing file", "\n".join(self.errors()))
+        self.plan["reproducibility_exception_ref"] = "runs/run-a/report.md#exception"
+        self.flush()
+        self.assertEqual(self.errors(), [])
+        del self.plan["reproducibility_exception_ref"]
+        self.plan["reproducibility_level"] = "R2"
         self.flush()
         self.assertEqual(self.errors(), [])
 

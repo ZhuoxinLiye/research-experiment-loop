@@ -11,12 +11,12 @@
 
 ## Language
 
-**Hub**:
-A visual token with abnormally high in-degree in the mutual-kNN graph of token features.
-_Avoid_: popular token, attractor, center token
+**Hard negative**:
+A retrieved passage that shares the query's named entities but does not contain the answer.
+_Avoid_: distractor, confusing passage, bad hit
 
-**Pool**:
-The candidate set surviving Stage I from which Stage II selects the final K tokens.
+**Candidate pool**:
+The passages that survive first-stage retrieval, from which the reranker selects the final K.
 _Avoid_: subset, candidates, stage-1 output
 
 **Positive control**:

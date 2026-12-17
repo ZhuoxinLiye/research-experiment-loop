@@ -18,9 +18,9 @@ Most repos have a single context:
 ├── CONTEXT.md
 ├── docs/
 │   └── adr/
-│       ├── 0001-padding-free-eval-protocol.md
-│       └── 0002-lambda-r-frozen-at-0.2.md
-└── llava/
+│       ├── 0001-paired-seed-eval-protocol.md
+│       └── 0002-temperature-frozen-at-0.7.md
+└── src/
 ```
 
 If a `CONTEXT-MAP.md` exists at the root, the repo has multiple contexts. The map points to where each one lives (e.g. method code vs paper tex vs eval harness as separate contexts).
@@ -31,11 +31,11 @@ Create files lazily — only when you have something to write. If no `CONTEXT.md
 
 ### Challenge against the glossary
 
-When the user uses a term that conflicts with the existing language in `CONTEXT.md`, call it out immediately. "Your glossary defines 'hub' as high in-degree under mutual-kNN, but here you seem to mean high attention mass — which is it?"
+When the user uses a term that conflicts with the existing language in `CONTEXT.md`, call it out immediately. "Your glossary defines 'hard negative' as a retrieved passage that shares the query's entities but not its answer, but here you seem to mean any low-ranked passage — which is it?"
 
 ### Sharpen fuzzy language
 
-When the user uses vague or overloaded terms, propose a precise canonical term. Research repos accumulate codenames fast (method variants, ablation arms, internal shorthands like `dppres`, `gate0`, `hub+guard`); every one of them needs exactly one definition, or drafts, scripts, and results tables silently diverge.
+When the user uses vague or overloaded terms, propose a precise canonical term. Research repos accumulate codenames fast (method variants, ablation arms, internal shorthands like `rr2`, `pilot0`, `bm25+rr`); every one of them needs exactly one definition, or drafts, scripts, and results tables silently diverge.
 
 ### Discuss concrete scenarios
 
