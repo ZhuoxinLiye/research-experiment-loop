@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-17)
 
 The suite can now be installed into a project other than the one it grew in.
 
@@ -17,7 +17,7 @@ Added
 - The literature gate: a change of research direction requires a literature check before the first design of the new direction is frozen, unless the user decides to skip it.
 - State commands (`scripts/ops/research_state.py`): one command per event of a plan (index, stage, freeze, authorize, amend, complete, close, archive, focus, next, block, rotate, direction, sync). Plans are owned by the plan index and runs by their manifests; the fields that repeat them at the top of the state pages are derived by the script. Every command re-checks the documents and restores every file if it introduced a problem.
 - Supervised runs (`research_run_support.py exec`): the recorded command is started under supervision, its process is recorded before it starts, and when it ends its exit status is recorded, the documents are re-checked and the log index is updated, with no agent attached. Checkpoints keep the plan index and the front page in step.
-- A list of what was left undone, recomputed at every session start (`research_context.py`, and `--pending` with exit status 1): failed checks, runs recorded as running whose process is gone, plans whose runs ended without a review, runs missing from the index, finished plans still in the live index, pages over their length budget.
+- A list of what was left undone, recomputed at every session start (`research_context.py`, and `--pending` with exit status 1): failed checks, runs recorded as running whose process is gone, plans whose runs have all ended while the plan is still recorded as active, runs missing from the index, finished plans still in the live index, pages over their length budget.
 - Keeping the state pages short: `archive` moves finished plans and their runs to the archive, `rotate` moves a page's prose to a dated snapshot under `docs/research/history/`, and the document check reports both conditions.
 - The literature gate is checked where a direction is written down: `freeze` and the new `direction` command both ask whether the change was surveyed, skipped by the user's recorded decision, or is not a change of direction; the direction page carries a declaration that the document check compares with its content. `scripts/literature/check_synthesis.py` checks a survey: the search on record, five questions answered from claim cards read beyond the abstract (or "not found" with the scope searched), at least three papers read, quotes still verifiable.
 - The block in `AGENTS.md` now carries the rules that must hold before any skill is opened: how a session starts and ends, that state is changed with commands, and that a direction raised in conversation is surveyed before conclusions are drawn.
@@ -34,6 +34,7 @@ Changed
 - Project-specific paths, examples and links were removed from every skill; `history-audit.md` is now a template.
 - Nothing that has to happen automatically depends on one agent's hooks: the triggers are the experiment process, the scripts every agent calls, and Git. The pre-commit guard can also run the document check (`check_research_commit.py --documents`, which the shipped hook passes).
 - The skills name the command for each event instead of describing which fields to edit; the prose of a state page is replaced, not appended to.
+- The first command that rewrites a state page writes its YAML block in one style: the same fields in the same order, but quoting may change, and comments in that block are not kept (the command says how many lines were dropped). The prose below the block is untouched. Fields that already hold the right value are left as written.
 
 ## 0.1.0 (2026-09-08)
 
