@@ -29,14 +29,17 @@ Finding _facts_ is your job, never the user's. When a frontier question needs a 
 
 ## Research plans: mandatory branches
 
-When the thing under the grill is a research plan — an experiment design, a paper claim, a rebuttal strategy, a new direction — the design tree MUST grow these branches. Visit each one explicitly; never leave it silently assumed. Visiting a branch can end in one line: the point is to find what could flip the verdict, not to fence the claim in with every boundary condition. Design around the boldest version of the hypothesis that one experiment can support or kill, and keep the design to one main comparison.
+When the thing under the grill is a research plan — an experiment design, a paper claim, a rebuttal strategy, a new direction — the design tree MUST grow three branches. Visiting a branch can end in one line: the point is to find what could flip the verdict, not to fence the claim in with every boundary condition. Design around the boldest version of the hypothesis that one experiment can support or kill, and keep the design to one main comparison.
 
 1. **Claim & falsifiability** — What exactly is being claimed, and what concrete result would kill it? Pre-register the decision rule (which number, which threshold, which branch to take) _before_ running anything. A result that fits no pre-registered branch means the design is broken, not that the numbers need reinterpreting.
-2. **Controls & baselines** — Which baselines does the main comparison need, and is it fair (same pool, same budget, same seeds, same prompt)? What does `random` score? A positive control (a manipulation that MUST move the metric) is worth adding only when it is genuinely unclear whether the benchmark can see effects of this size; it counts toward the one-extra-control budget below.
-3. **Comparison** — Paired by seed / sample or not? What is the unit of analysis? Is the expected effect large enough to see against seed-to-seed variation? By default report the numbers and differences directly; interval statistics (CIs, bootstrap, multiple-comparison correction, power analysis) are not required — add them only when the user asks or the project already uses them.
-4. **Confounds** — What _else_ could produce the same number? (Recurring examples: padding tokens counted as content, plumbing bugs producing identical answer files, proxy metrics that don't measure the construct.) List candidates, then **triage**: a confound earns a control only if, on its own, it could plausibly produce or erase an effect of the expected size. Beyond the main comparison, add at most one control condition by default; ask the user before adding more. Every other confound gets one line marked "known, not controlled" and spawns no ablation or extra experiment.
-5. **Novelty / scoop risk** — Has this been done? A literature check is a _fact_, not a decision: dispatch it, don't ask the user to remember. Run it under `research-literature-claims` rules (full text, anchored quotes checked by `check_quotes.py`, stated read scope; "not found" is not "does not exist").
-6. **Cost & the cheapest kill** — GPU-hours for the full plan, and the cheapest slice that could falsify the idea first. Run the kill-shot before the full sweep.
+2. **Confounds** — What _else_ could produce the same number? (Recurring examples: padding tokens counted as content, plumbing bugs producing identical answer files, proxy metrics that don't measure the construct.) List candidates, then **triage**: a confound earns a control only if, on its own, it could plausibly produce or erase an effect of the expected size. Beyond the main comparison, add at most one control condition by default; ask the user before adding more. Every other confound gets one line marked "known, not controlled" and spawns no ablation or extra experiment.
+3. **Cost & the cheapest kill** — GPU-hours for the full plan, and the cheapest slice that could falsify the idea first. Run the kill-shot before the full sweep.
+
+Visit these only when they could change the design:
+
+- **Baselines** — is the main comparison fair (same pool, budget, seeds, prompt)? What does `random` score? A positive control counts toward the one-extra-control budget.
+- **Comparison** — paired or not, unit of analysis, effect size against seed noise. Report numbers and differences directly; interval statistics only when the user asks or the project already uses them.
+- **Novelty** — when the plan would change the research direction, dispatch a literature check under `research-literature-claims` rules; it is a fact, not a question for the user.
 
 ## Facts in a research repo
 
@@ -46,4 +49,4 @@ Facts here include more than the filesystem:
 - **Protocol as-implemented**: what the eval script actually does can differ from what the user believes it does (a silently dropped argument is the classic case). Read the script.
 - **Literature**: prior-work and scoop checks are lookups, not user questions.
 
-The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+The session is done when the frontier is empty: the mandatory branches visited, and nothing that could flip the verdict left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.

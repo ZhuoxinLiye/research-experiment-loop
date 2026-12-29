@@ -50,7 +50,7 @@ TEXT = {
                long="{page} 的正文有 {kb} kB，超过 {budget} kB：先运行 research_state.py rotate {name} 把旧正文移入历史快照，再只写现在成立的内容",
                no_plans="活动索引中没有计划", authorized="已授权", unauthorized="未授权", runs="运行 {n}（{summary}）", no_runs="无运行",
                literature="文献依据", direction="方向的文献依据", skipped="未核查（用户决定跳过：{ref}）", same="沿用 {ref} 的方向",
-               no_basis="尚无记录；提出或改变方向时先查文献，结论在此之前只算初步看法"),
+               no_basis="尚无记录；改方向页或冻结改方向的设计之前先查文献"),
     "en": dict(no_plan="No active plan", plan="plan", archived_plan="archived plan", protocol="protocol",
                authorization="authorized by", not_authorized="execution  not recorded as authorized", run="run",
                updated="record updated", verified="last verified", next_then="next step at the time", evidence="evidence",
@@ -75,7 +75,7 @@ TEXT = {
                no_plans="no plan in the live index", authorized="authorized", unauthorized="not authorized", runs="{n} run(s) ({summary})", no_runs="no run",
                literature="literature basis", direction="literature basis of the direction", skipped="not checked (skipped by the user's decision: {ref})",
                same="continues the direction of {ref}",
-               no_basis="none on record; survey before proposing or changing a direction, and treat conclusions until then as preliminary"),
+               no_basis="none on record; survey before changing the direction page or freezing a design that changes direction"),
 }
 
 

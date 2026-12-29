@@ -10,7 +10,7 @@ description: 为科研任务选择规划、登记、运行、复核或状态对�
 | 本次动作 | 对应流程 |
 | --- | --- |
 | 首次安装、接管已有项目或修改项目配置 | [init](../research-init/SKILL.md) |
-| 提出、讨论或改变研究方向，包括用户临时的想法和结果出来后的转向、停止、重开 | [research-grill](../research-grill/SKILL.md#方向转变先过文献关)：先派发文献检索，检索回来之前只给初步看法 |
+| 提出、讨论或改变研究方向，包括结果出来后的转向、停止、重开 | [research-grill](../research-grill/SKILL.md#方向转变先过文献关)：讨论自由，改方向页或冻结改方向的设计之前查文献 |
 | 从问题形成实验草案 | [plan](../research-experiment-plan/SKILL.md) |
 | 登记、校验或冻结协议 | [register](../research-experiment-register/SKILL.md) |
 | 启动、续跑或处理运行故障 | [run](../research-experiment-run/SKILL.md) |
@@ -30,4 +30,4 @@ description: 为科研任务选择规划、登记、运行、复核或状态对�
 
 ## 收尾
 
-结束一轮工作前运行 `python3 scripts/ops/research_context.py --pending`，输出“无”才算收尾；有剩余事项时处理掉，或向用户说明为什么留着。项目启用了实验日志钩子时，结果产物写入后执行钩子命令（用 `exec` 启动的运行结束时会自动执行）。校验命令和钩子命令以 `research_context.py` 输出的为准，来源是[文档契约](references/document-contracts.md)中的项目配置 `docs/research/PROFILE.md`。字段或状态有歧义时查[文档契约](references/document-contracts.md)与[状态机](references/state-machine.md)。
+结束一轮工作前运行 `python3 scripts/ops/research_context.py --pending`，输出“无”才算收尾；有剩余事项时处理掉，或向用户说明为什么留着。校验命令和钩子命令以 `research_context.py` 的输出为准。

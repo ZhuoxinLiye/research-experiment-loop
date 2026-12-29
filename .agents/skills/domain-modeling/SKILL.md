@@ -7,11 +7,9 @@ description: Build and sharpen a project's domain model. Use when discussing cod
 
 # Domain Modeling
 
-Actively build and sharpen the project's domain model as you design. This is the *active* discipline — challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (Merely *reading* `CONTEXT.md` for vocabulary is not this skill — that's a one-line habit any skill can do. This skill is for when you're changing the model, not just consuming it.)
+Actively build and sharpen the project's domain model as you design. This is the *active* discipline — challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise.
 
 ## File structure
-
-Most repos have a single context:
 
 ```
 /
@@ -23,7 +21,7 @@ Most repos have a single context:
 └── src/
 ```
 
-If a `CONTEXT-MAP.md` exists at the root, the repo has multiple contexts. The map points to where each one lives (e.g. method code vs paper tex vs eval harness as separate contexts).
+A root `CONTEXT-MAP.md` means multiple contexts; see [CONTEXT-FORMAT.md](./CONTEXT-FORMAT.md#single-vs-multi-context-repos).
 
 Create files lazily — only when you have something to write. If no `CONTEXT.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
 
@@ -35,7 +33,7 @@ When the user uses a term that conflicts with the existing language in `CONTEXT.
 
 ### Sharpen fuzzy language
 
-When the user uses vague or overloaded terms, propose a precise canonical term. Research repos accumulate codenames fast (method variants, ablation arms, internal shorthands like `rr2`, `pilot0`, `bm25+rr`); every one of them needs exactly one definition, or drafts, scripts, and results tables silently diverge.
+When the user uses vague or overloaded terms, propose a precise canonical term. Research codenames (`rr2`, `pilot0`, ablation arms) each need exactly one definition, or drafts, scripts and results tables silently diverge.
 
 ### Discuss concrete scenarios
 
@@ -49,7 +47,7 @@ When the user states how something works, check whether the code agrees. When th
 
 When a term is resolved, update `CONTEXT.md` right there. Don't batch these up — capture them as they happen. Use the format in [CONTEXT-FORMAT.md](./CONTEXT-FORMAT.md).
 
-`CONTEXT.md` should be totally devoid of implementation details. Do not treat `CONTEXT.md` as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
+`CONTEXT.md` is a glossary and nothing else: no implementation details, specs or scratch notes.
 
 ### Offer ADRs sparingly
 
@@ -59,4 +57,4 @@ Only offer to create an ADR when all three are true:
 2. **Surprising without context** — a future reader will wonder "why did they do it this way?"
 3. **The result of a real trade-off** — there were genuine alternatives and you picked one for specific reasons
 
-If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](./ADR-FORMAT.md), which includes research-specific categories: protocol decisions, hyperparameter freezes, killed directions, and claim-scoping decisions.
+If any of the three is missing, skip the ADR. Use the format and research categories in [ADR-FORMAT.md](./ADR-FORMAT.md).

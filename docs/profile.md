@@ -60,7 +60,7 @@ python3 scripts/ops/research_init.py apply --answers answers.yaml
 
 打开时（默认）：
 
-- `AGENTS.md` 里多一段“提出或改变研究方向时”，要求方向话题一出现就查文献，查完之前只给初步看法；
+- `AGENTS.md` 里多一段“研究方向落档之前先查文献”：改方向页、冻结改方向的设计之前要有综述，讨论阶段不强制；
 - 冻结设计（`research_state.py freeze`）和改动方向页之后（`research_state.py direction`）都必须说明文献依据，三选一：综述、用户决定跳过的记录、或声明没有改变方向。综述由 `scripts/literature/check_synthesis.py` 检查；声明“没有改变方向”要求被沿用的方向已有综述或跳过决定；
 - 会话开头的摘要里有一行“方向的文献依据”。
 
@@ -111,7 +111,7 @@ Git 钩子对谁提交、用哪个代理都生效，所以它是不依赖代理�
 校验命令  python3 scripts/ops/check_research_docs.py
 当前无活动计划
 用 research-experiment-plan 技能提出第一个研究问题
-方向的文献依据  尚无记录；提出或改变方向时先查文献，结论在此之前只算初步看法
+方向的文献依据  尚无记录；改方向页或冻结改方向的设计之前先查文献
 需要处理  无
 ```
 

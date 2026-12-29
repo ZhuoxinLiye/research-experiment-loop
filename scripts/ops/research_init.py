@@ -240,78 +240,48 @@ def agents_block(profile: dict) -> str:
     """The rules every agent reads at the start of every session, whatever tool it runs in.
 
     Kept short, and limited to what must hold before any skill is opened: where to start, how state
-    is changed, how a session ends, and what to do when a direction comes up in conversation.
+    is changed, how a session ends, and what must happen before a research direction is written down.
     """
     python = profile.get("python") or "python3"
     zh = profile.get("language") == "zh"
     if zh:
         parts = [f"""## 科研实验流程
 
-恢复科研工作的新会话先运行 `{python} scripts/ops/research_context.py`。它给出项目配置、当前焦点、下一动作和证据路径，末尾的“需要处理”列出上次没做完的事：没记结束的运行、没复核的计划、对不上的文档。先处理这份清单，再开始新的工作。
-新实验，以及会产生新研究证据的离线分析，先读 `.agents/skills/research-experiment-loop/SKILL.md`：从 `docs/research/CURRENT.md` 和已索引的计划出发，用 `research-grill` 打磨设计，在测量之前登记并冻结协议。
-登记和协议校验不等于执行授权。用户已有的设计与执行决定跨会话、跨代理保留；`design_only` 不得执行。
-研究状态用命令改，不手改状态页顶部的字段。计划的每个事件（纳入索引、冻结、授权、完成、归档）对应 `{python} scripts/ops/research_state.py` 的一条命令；运行用 `{python} scripts/ops/research_run_support.py exec --run <运行目录>` 启动，进程结束时由它记录结果并重新校验。命令会同步各页，校验不过就撤回。
-结束一轮工作之前运行 `{python} scripts/ops/research_context.py --pending`，输出“无”才算收尾；有剩余事项时处理掉，或向用户说明为什么留着。只读的报告或复核不授权新实验，也不授权状态变更。
-历史实验保留原有来源；事后登记必须标明 retrospective。项目的登记方式、授权规则和复核要求见 `docs/research/PROFILE.md`。"""]
+会话开始先运行 `{python} scripts/ops/research_context.py`，先处理输出末尾“需要处理”里上次没做完的事。
+新实验，以及会产生新研究证据的离线分析，先读 `.agents/skills/research-experiment-loop/SKILL.md`，测量之前登记并冻结协议。登记和冻结都不等于执行授权；用户的设计与执行决定跨会话、跨代理保留，`design_only` 不得执行。
+研究状态用 `{python} scripts/ops/research_state.py` 的命令改，不手改状态页顶部的字段；运行用 `{python} scripts/ops/research_run_support.py exec --run <运行目录>` 启动。
+结束一轮工作之前运行 `{python} scripts/ops/research_context.py --pending`，输出“无”才算收尾，否则向用户说明剩下什么。只读的报告或复核不授权新实验，也不授权状态变更。
+项目的登记方式、授权规则和复核要求见 `docs/research/PROFILE.md`。"""]
         if profile.get("literature_gate"):
-            parts.append(f"""## 提出或改变研究方向时
+            parts.append(f"""## 研究方向落档之前先查文献
 
-对话涉及提出、完善或改变研究问题、任务类型、核心假设、方法路线或论文定位时适用，包括实验结果出来之后的转向、停止和重开，也包括用户临时提出的新想法。调整阈值或样本量、在同一问题下补对照、修工程问题不算；拿不准按适用处理。
-
-1. 立刻按 `.agents/skills/research-literature-claims/SKILL.md` 派发一次针对该方向的文献检索，不等用户要求。检索是事实核查，与讨论并行。
-2. 检索回来之前只给初步看法，并明说“这是未查文献的初步看法，依据只有本项目的结果和这次对话”。不下“可行”“不可行”“已有人做过”“没人做过”这类结论，不把初步看法写进 `docs/research/DIRECTION.md`、`CLAIMS.md` 或决定记录。
-3. 综述写入 `docs/literature/syntheses/`，回答五个问题（最接近的先例、对前提不利的结果、难以超过的简单基线、已发表主张之间的矛盾、被默认但未检验的前提），并通过 `{python} scripts/literature/check_synthesis.py <综述>`。
-4. 改动方向页后运行 `{python} scripts/ops/research_state.py direction`，冻结设计时运行 `research_state.py freeze`，两处都要说明文献依据。只有用户明确决定跳过时才可以不查，并记录原话和日期。
-
-细则见 `.agents/skills/research-grill/SKILL.md` 的“方向转变先过文献关”。""")
+改动 `docs/research/DIRECTION.md`、冻结改变研究方向的设计之前，按 `.agents/skills/research-literature-claims/SKILL.md` 写一份综述，并通过 `{python} scripts/literature/check_synthesis.py <综述>`；讨论阶段不强制。只有用户明确决定跳过时才可以不查，并记录原话和日期。细则见 `.agents/skills/research-grill/SKILL.md` 的“方向转变先过文献关”。""")
         parts.append(f"""## 文献阅读
 
-文献调研、先例与新颖性核查、“这篇论文到底主张了什么”：读 `.agents/skills/research-literature-claims/SKILL.md`。与用户逐段精读：读 `.agents/skills/research-close-reading/SKILL.md`。
-主张来自 `scripts/literature/fetch_paper.py` 取得的全文，不来自摘要或会转述网页的工具；每句引文带全文编号，并通过 `scripts/literature/check_quotes.py`。这两个技能只读：不登记实验，不改研究状态。""")
+文献调研与主张核查读 `.agents/skills/research-literature-claims/SKILL.md`，与用户逐段精读读 `.agents/skills/research-close-reading/SKILL.md`。主张来自 `scripts/literature/fetch_paper.py` 取得的全文，引文通过 `scripts/literature/check_quotes.py`。这两个技能不登记实验，不改研究状态。""")
         if profile.get("experiment_log_hook"):
             parts.append(f"""## 实验日志
 
-新建或修改 `experiment_logs/` 下的结果产物后，在结束本轮之前运行：
-
-```bash
-{python} scripts/hooks/experiment_log_hook.py --from-hook --agent <agent>
-```
-
-它维护 `experiment_logs/experiment.md`；写索引失败时，待写内容落在 `experiment_logs/unloaded/`。用 `research_run_support.py exec` 启动的运行在结束时会自动执行这一步。""")
+新建或修改 `experiment_logs/` 下的结果产物后，在结束本轮之前运行 `{python} scripts/hooks/experiment_log_hook.py --from-hook --agent <agent>`（用 `research_run_support.py exec` 启动的运行结束时会自动执行）。""")
     else:
         parts = [f"""## Research experiment workflow
 
-A new session resuming research first runs `{python} scripts/ops/research_context.py`. It prints the project profile, the current focus, the next action and the evidence paths, and ends with "needs attention": what the last session left undone, such as a run whose end was never recorded, a plan not yet reviewed, or documents that disagree. Deal with that list before starting anything new.
-For a new experiment, or an offline analysis that produces new research evidence, read `.agents/skills/research-experiment-loop/SKILL.md` first: start from `docs/research/CURRENT.md` and the indexed plans, sharpen the design with `research-grill`, then register and freeze the protocol before measuring anything.
-Registration and protocol validation do not grant permission to run. The user's design and execution decisions persist across sessions and agents; `design_only` stays unexecuted.
-Change research state with commands, not by editing the fields at the top of the state pages. Each event of a plan (indexing, freezing, authorizing, completing, archiving) is one command of `{python} scripts/ops/research_state.py`; a run is started with `{python} scripts/ops/research_run_support.py exec --run <run directory>`, which records how the process ended and re-checks the documents. The commands keep the pages in step and undo a change that fails the check.
-Before ending a turn of work run `{python} scripts/ops/research_context.py --pending`; the work is wrapped up when it prints "nothing". Deal with what remains, or tell the user why it stays. A read-only report or review authorizes neither a new experiment nor a state change.
-Historical experiments keep their original provenance; retrospective registration is labelled as such. Registration mode, authorization rule and review requirements are in `docs/research/PROFILE.md`."""]
+A session starts with `{python} scripts/ops/research_context.py`; deal with the "needs attention" list at the end of its output first.
+For a new experiment, or an offline analysis that produces new research evidence, read `.agents/skills/research-experiment-loop/SKILL.md` first, and register and freeze the protocol before measuring anything. Neither registration nor freezing grants permission to run; the user's design and execution decisions persist across sessions and agents, and `design_only` stays unexecuted.
+Change research state with the commands of `{python} scripts/ops/research_state.py`, not by editing the fields at the top of the state pages; start a run with `{python} scripts/ops/research_run_support.py exec --run <run directory>`.
+Before ending a turn of work run `{python} scripts/ops/research_context.py --pending`; the work is wrapped up when it prints "nothing", otherwise tell the user what remains. A read-only report or review authorizes neither a new experiment nor a state change.
+Registration mode, authorization rule and review requirements are in `docs/research/PROFILE.md`."""]
         if profile.get("literature_gate"):
-            parts.append(f"""## When a research direction is proposed or changed
+            parts.append(f"""## Survey the literature before a direction is written down
 
-This applies when the conversation proposes, refines or changes the research question, the task, the core hypothesis, the method route or the paper position, including turning, stopping or reopening a route after a result, and including an idea the user has just thought of. Tuning a threshold or a sample size, adding a control under the same question, or fixing an engineering problem does not count; when unsure, treat it as applying.
-
-1. Dispatch a literature search on that direction at once, following `.agents/skills/research-literature-claims/SKILL.md`, without waiting to be asked. A search is fact-checking and runs alongside the discussion.
-2. Until it returns, give only a preliminary view and say so: "this is a preliminary view, before any literature check, based only on this project's results and this conversation". Do not conclude that the direction is feasible, infeasible, already done or never done, and do not write a preliminary view into `docs/research/DIRECTION.md`, `CLAIMS.md` or a decision record.
-3. Write the survey to `docs/literature/syntheses/`. It answers five questions (the closest precedent, results against the premise, simple baselines that are hard to beat, contradictions between published claims, premises taken for granted) and passes `{python} scripts/literature/check_synthesis.py <survey>`.
-4. After changing the direction page run `{python} scripts/ops/research_state.py direction`, and freeze a design with `research_state.py freeze`; both ask what literature the change rests on. The survey is skipped only when the user explicitly decides so, with their words and the date on record.
-
-Details: "方向转变先过文献关" in `.agents/skills/research-grill/SKILL.md`.""")
+Before changing `docs/research/DIRECTION.md` or freezing a design that changes the research direction, write a survey following `.agents/skills/research-literature-claims/SKILL.md` and make it pass `{python} scripts/literature/check_synthesis.py <survey>`; discussion alone does not require one. The survey is skipped only when the user explicitly decides so, with their words and the date on record. Details: "方向转变先过文献关" in `.agents/skills/research-grill/SKILL.md`.""")
         parts.append(f"""## Literature reading
 
-For literature surveys, prior-work and novelty checks, or "what does this paper actually claim", read `.agents/skills/research-literature-claims/SKILL.md`. For reading a paper with the user unit by unit, read `.agents/skills/research-close-reading/SKILL.md`.
-Claims come from the full text fetched by `scripts/literature/fetch_paper.py`, never from an abstract or a summarising fetch tool; every quote carries its full-text anchor and passes `scripts/literature/check_quotes.py`. Both skills are read-only: they register no experiment and change no research state.""")
+For literature surveys and claim checks read `.agents/skills/research-literature-claims/SKILL.md`; for reading a paper with the user unit by unit read `.agents/skills/research-close-reading/SKILL.md`. Claims come from the full text fetched by `scripts/literature/fetch_paper.py`, and quotes pass `scripts/literature/check_quotes.py`. Neither skill registers experiments or changes research state.""")
         if profile.get("experiment_log_hook"):
             parts.append(f"""## Experiment log
 
-After creating or modifying result artifacts under `experiment_logs/`, run before ending the turn:
-
-```bash
-{python} scripts/hooks/experiment_log_hook.py --from-hook --agent <agent>
-```
-
-It maintains `experiment_logs/experiment.md`; if the index cannot be written, the pending entry goes to `experiment_logs/unloaded/`. A run started with `research_run_support.py exec` does this by itself when it ends.""")
+After creating or modifying result artifacts under `experiment_logs/`, run `{python} scripts/hooks/experiment_log_hook.py --from-hook --agent <agent>` before ending the turn (a run started with `research_run_support.py exec` does this by itself when it ends).""")
     return BLOCK_START + "\n" + "\n\n".join(parts) + "\n" + BLOCK_END
 
 

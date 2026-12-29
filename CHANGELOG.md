@@ -10,6 +10,19 @@ Changed
 - Interval statistics (confidence intervals, bootstrap, multiple-comparison correction, power analysis) are no longer required by default; numbers and differences are reported directly. The review audit, R3 definition, scenario matrix and handoff template check intervals only when the protocol uses them.
 - The registration template no longer requires both a positive and a negative control.
 - Result brief: the "overclaims that must not go into the paper" item is removed; the next step favours a bolder hypothesis or extension, and a new direction action `extend` is added.
+- The literature gate applies only where a direction is written down: before `DIRECTION.md` changes or a direction-changing design is frozen. Discussion is free; there is no forced search or fixed "not yet checked against the literature" disclaimer while talking. The scripts are unchanged.
+- `grilling` has three mandatory branches (claim & falsifiability, confounds, cheapest kill); baselines, comparison and novelty are visited only when they could change the design.
+- `research-close-reading`: each unit defaults to four items; "guess before reading" runs only when the user asks.
+- The skill text is about a third shorter: repeated rules now link to one owner, and field lists that scripts write (manifest identity, protocol digest, profile fields) point to the script or `docs/profile.md`. Conceptual plan states that no script uses (`idea`, `context_audit`, `next_cycle` and others) are removed from the state machine. Duplicate rows in the scenario matrix are merged. The managed `AGENTS.md` block is shorter.
+
+Removed
+
+- `references/history-audit.md` (a blank template for project-specific events; such decisions go in ADRs).
+
+Fixed
+
+- Handoff packets are named `docs/handoffs/<experiment-id>.md`, the name `research_context.py` looks for; the skill used to suggest a free-form slug.
+- `research-literature-claims` now describes `check_quotes.py` correctly: NOT FOUND, WRONG ANCHOR and UNKNOWN ANCHOR must be fixed; a quote with no anchor is only reported.
 
 ## 0.2.0 (2026-12-17)
 

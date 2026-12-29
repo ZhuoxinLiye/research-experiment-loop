@@ -28,15 +28,15 @@ _Avoid_: sanity check, upper bound
 
 - **Be opinionated.** When multiple words exist for the same concept, pick the best one and list the others under `_Avoid_`.
 - **Keep definitions tight.** One or two sentences max. Define what it IS, not what it does.
-- **Only include terms specific to this project's context.** General programming concepts don't belong. General *statistics* concepts (p-value, CI) don't belong either — but a project-specific *policy* built on them ("our clustering unit is the image") is a term worth pinning, and internal codenames for methods, ablation arms, and pipeline stages absolutely belong: they are exactly the words that drift between the code, the scripts, the results tables, and the paper.
-- **Pin the codename ↔ paper-name mapping.** When a method has an internal codename and a different name in the tex, the glossary entry must state both, or the paper and the results tables become un-joinable.
+- **Only include terms specific to this project.** General programming or statistics concepts (p-value, CI) don't belong; a project *policy* built on them ("our clustering unit is the image") and internal codenames for methods, ablation arms and pipeline stages do.
+- **Pin the codename ↔ paper-name mapping.** When a method has a different name in the tex, the entry states both.
 - **Group terms under subheadings** when natural clusters emerge (e.g. Methods & ablation arms / Pipeline stages / Evaluation & statistics).
 
 ## Single vs multi-context repos
 
 **Single context (most repos):** One `CONTEXT.md` at the repo root.
 
-**Multiple contexts:** A `CONTEXT-MAP.md` at the repo root lists the contexts, where they live, and how they relate to each other. In a research repo the natural split is usually method code / eval harness / paper tex:
+**Multiple contexts:** A root `CONTEXT-MAP.md` lists the contexts, where they live and how they relate, usually method code / eval harness / paper tex:
 
 ```md
 # Context Map
@@ -53,10 +53,4 @@ _Avoid_: sanity check, upper bound
 - **Evaluation → Method**: protocol decisions (padding, seeds, clustering unit) constrain what method claims are testable
 ```
 
-The skill infers which structure applies:
-
-- If `CONTEXT-MAP.md` exists, read it to find contexts
-- If only a root `CONTEXT.md` exists, single context
-- If neither exists, create a root `CONTEXT.md` lazily when the first term is resolved
-
-When multiple contexts exist, infer which one the current topic relates to. If unclear, ask.
+With multiple contexts, infer which one the current topic relates to; if unclear, ask.

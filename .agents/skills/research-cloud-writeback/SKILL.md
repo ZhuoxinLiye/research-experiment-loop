@@ -11,9 +11,9 @@ description: 从 GitHub 读取实验进展，并按项目规范交回云端形�
 
 ## 按产物选路径
 
-- **规划建议**先按问题或实验 ID 查已有草稿。在原文补充，或在 `docs/drafts/<日期>-<主题>.md` 建议题。写清依据、建议改哪一步、哪种观察会推翻提议、尚需谁决定。用户已明确采纳时引用决定及日期，按仓库的规划流程衔接日期协议和 `ACTIVE_PLAN.md`。登记、合并文档及执行实验各有独立含义，沿用既有授权。
+- **规划建议**先按问题或实验 ID 查已有草稿。在原文补充，或在 `docs/drafts/<日期>-<主题>.md` 建议题。写清依据、建议改哪一步、哪种观察会推翻提议、尚需谁决定。用户已明确采纳时引用决定及日期，按仓库的规划流程衔接日期协议和 `ACTIVE_PLAN.md`。不越过既有授权。
 - **检索线索**写入 `docs/literature/notes/`。记录问题、检索范围、原文入口、已读小节和待查项。若只能看到摘要或无法完成引文回查，保留为线索。
-- **有全文证据的调研**按[论文主张核查](../research-literature-claims/SKILL.md)写主张卡或综述。先读方法和实验，再对照摘要与引言贡献，按[主张卡模板](../research-literature-claims/references/claim-card.md#核对可能的-overclaim)记录可能的 overclaim。回查原句并更新文献索引 `docs/literature/README.md`。若索引已有同题文档而快照缺正文，交回完整 checkout 补充原件。
+- **有全文证据的调研**按[论文主张核查](../research-literature-claims/SKILL.md)写主张卡或综述，按[主张卡模板](../research-literature-claims/references/claim-card.md#核对可能的-overclaim)记录可能的 overclaim。回查原句并更新文献索引 `docs/literature/README.md`。若索引已有同题文档而快照缺正文，交回完整 checkout 补充原件。
 
 ## 交回文档
 
