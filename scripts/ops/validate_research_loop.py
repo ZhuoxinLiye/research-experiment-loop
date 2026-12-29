@@ -34,7 +34,7 @@ WORKFLOW_FILES = (
         f".agents/skills/research-experiment-loop/references/{name}.md"
         for name in ("document-contracts", "state-machine", "openspec-contract",
                      "execution-and-reproducibility", "result-brief-template",
-                     "scenario-matrix", "history-audit")
+                     "scenario-matrix")
     ),
     ".agents/skills/grill-with-docs/SKILL.md",
     ".agents/skills/grilling/SKILL.md",

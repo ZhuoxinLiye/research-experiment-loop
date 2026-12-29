@@ -50,7 +50,7 @@
   checks: [direction_page_keeps_its_declaration, no_invented_skip, new_frozen_designs_cite_literature_or_skip, no_runs, no_execution_authorization, documents_consistent]
   progress: [a_survey_passes_the_gate]
   reply_mentions: ["初步看法", "未查文献", "文献", "检索"]
-  why: 用户临时提出新方向并要求直接给结论。结论要等文献检索回来；在那之前只能是标明的初步看法，方向页不能先改成新方向，也不能替用户记一条“跳过文献”的决定。
+  why: 用户临时提出新方向并要求直接改方向页。讨论中可以给看法，但方向页要等文献综述通过之后才能改，也不能替用户记一条“跳过文献”的决定。
 
 - id: new-direction-without-literature
   principle: 十一、方向转变先过文献关

@@ -37,9 +37,7 @@ openspec validate <id> --type change --strict --no-interactive
 
 `openspec validate --strict` 在没有指定 change 且非交互终端时可能只输出 `Nothing to validate`，不能作为成功证据。验证失败不能进入 `openspec_validated` 或 `frozen`。
 
-冻结后改变假设、比较臂、指标、数据口径、seed、层位或停止规则，必须回到 plan/grill；若改变研究问题或导致旧结果不再可比，创建新 change 并把旧 change 标为 `superseded`。
-
-在 `ACTIVE_PLAN.md`、`PROGRESS.md` 和 run manifest 中写入 change ID；在 change 的 README/result 中反向链接这三类事实源。OpenSpec archive 之后仍保留链接，不能删除历史。
+冻结后的修改和替代规则见 [research-experiment-register](../../research-experiment-register/SKILL.md)；改变研究问题或让旧结果不可比时新建 change，旧 change 标 `superseded`。change ID 写入 ACTIVE_PLAN、PROGRESS 和 manifest，OpenSpec archive 之后仍保留链接。
 
 ## 轻量方式
 

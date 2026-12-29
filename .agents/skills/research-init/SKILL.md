@@ -26,7 +26,7 @@ description: 首次安装、接管已有项目或修改项目配置时，用追�
 2. **实验怎样登记**（`registration`）。`openspec`：用 OpenSpec CLI 创建和校验，需要安装该工具。`plain`：用本套件的模板和内置检查，目录结构相同，以后可以直接换成 OpenSpec。检测到 CLI 时推荐前者，否则推荐后者。
 3. **谁能授权执行，默认预算多少**（`execution_authorization`、`default_budget`、`compute`）。先说明这条规则的作用：登记和冻结都不等于可以运行，运行需要单独的授权。机器与他人共用时写明不得抢占或终止他人的任务。
 4. **什么算独立复核**（`independent_review`、`minimum_reproducibility`）。说明四个复现等级各要做什么，见[执行与可复现性](../research-experiment-loop/references/execution-and-reproducibility.md)“复现等级”；推荐的最低要求是从原始产物独立重算主要指标。
-5. **方向转变时是否必须先查文献**（`literature_gate`）。规则内容见 research-grill“方向转变先过文献关”。关闭等于用户对本项目做了长期跳过的决定，此后的方向性设计一律标“文献未核查”。
+5. **研究方向落档之前是否必须先查文献**（`literature_gate`）。规则见 research-grill“方向转变先过文献关”：讨论不受限，改方向页或冻结改方向的设计之前要有综述或跳过记录。关闭等于用户对本项目做了长期跳过的决定，此后的方向性设计一律标“文献未核查”。
 
 以下设置不在第一轮问，先采用推荐值，第一次用到时再向用户确认并重跑初始化：导航发布（`navigation`）、实验日志钩子（`experiment_log_hook`）、提交前检查（`commit_guard`）。工作语言（`language`）取用户在本次对话中使用的语言。
 

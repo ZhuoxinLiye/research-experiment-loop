@@ -1,16 +1,13 @@
 # Research handoff packet template
 
-将此模板复制为 `docs/handoffs/<stable-slug>.md`，然后按实际任务填写。保留
-未完成项，不用占位符掩盖未知状态。
+将此模板复制为 `docs/handoffs/<实验ID>.md`，按实际任务填写。保留未完成项，不用占位符掩盖未知状态。
 
 ```markdown
 # Research handoff: <task title>
 
-- handoff_id: `<stable-slug>`
+- experiment_id: `<实验ID>`
 - status: `active`  # active | paused | blocked | completed | superseded
 - updated_at_utc: `YYYY-MM-DDTHH:MM:SSZ`
-- current_agent: `<client/agent>`
-- repository: `<repo path or URL>`
 - branch: `<branch>`
 - last_verified_commit: `<sha>`
 
@@ -18,30 +15,21 @@
 
 本轮要决定什么，以及结果会如何改变研究路线。
 
-## Research question and scope
+## Research question
 
 - question:
 - hypothesis / candidate explanations:
-- in scope:
-- out of scope:
 
 ## Current judgment
 
 - observed:
 - inferred:
 - decision status: `open | proposed | accepted | bounded | refuted | blocked | closed`
-- confidence and applicability boundary:
 
 ## Frozen protocol
 
-- model / checkpoint:
-- dataset / split / sample filter:
-- method arms and baselines:
-- budget / keep ratio:
-- layer / feature space / scorer:
-- seed / repetitions / clustering unit:
-- primary metrics and comparison rule (interval method, if any):
-- stop or decision rules:
+- protocol: `<path>`, frozen hash `<sha256>`
+- deviations (only if any):
 
 ## Evidence ledger
 
@@ -71,9 +59,8 @@
 
 ## Resume prompt
 
-Continue `<stable-slug>` from this packet. Read this file first, then verify the
-listed commit, current research state, linked protocol/findings, running jobs and
-artifacts. Preserve frozen semantics and decision rules. Start with `Next action`,
-record observed/inferred/planned separately, and update this packet after the action.
+Continue `<实验ID>` from this packet. Read this file first, then verify the listed
+commit, current research state, linked protocol/findings, running jobs and artifacts.
+Preserve frozen semantics and decision rules. Start with `Next action`, record
+observed/inferred/planned separately, and update this packet after the action.
 ```
-

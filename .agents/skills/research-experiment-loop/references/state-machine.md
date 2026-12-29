@@ -4,20 +4,16 @@
 
 | 状态 | 含义 | 允许的下一步 | 禁止 |
 | --- | --- | --- | --- |
-| `idea` | 只有问题或方向，不足以执行 | context audit | 写结果或启动 runner |
-| `context_audit` | 已读取当前状态、ADR、证据和代码 | grilling | 直接冻结 |
-| `grilling` | 用户决策和事实核对仍在展开 | design 或回到 idea | 把未答问题写成已确认 |
-| `draft` | 草稿协议已保存，尚未稳定登记 | grilling 或 openspec_proposed | 执行 |
-| `design_only` | 设计已写且用户暂不执行；可已有 OpenSpec change | awaiting_user 或 openspec_proposed | GPU、结果 |
-| `awaiting_user` | 需要用户确认关键取舍或执行权 | design 或 openspec_proposed | 代替用户决定 |
-| `openspec_proposed` | change 已创建，合同尚未验证 | openspec_validated 或 design | 执行 |
-| `openspec_validated` | proposal/spec/design/tasks 校验通过 | frozen 或 design_only | 执行 |
-| `frozen` | 设计已确认，协议内容和 hash 固定；运行授权独立记录 | 已授权后 preflight | 未授权运行或无记录改协议 |
-| `active` | 该计划至少有一个 run 正在运行 | completed/review/blocked | 更换冻结语义 |
-| `completed` | 该计划的 run 已完成但尚未完成复核 | reproducibility_review | 直接下方向结论 |
-| `superseded` | 被新协议或新判决替代 | 仅供历史追溯 | 重新当作 active |
-| `abandoned` | 明确放弃，记录原因 | 未来新 change | 复用旧 run 身份 |
-| `no_active_plan` | 当前没有未结束计划 | next_cycle | 假装存在执行任务 |
+| `draft` / `grilling` | 设计仍在追问，草稿已保存，可暂无 change ID | 继续 grilling 或登记 | 执行；把未答问题写成已确认 |
+| `design_only` | 设计已写，用户暂不执行 | `awaiting_user` 或 `openspec_proposed` | GPU、结果 |
+| `awaiting_user` | 等用户确认关键取舍或执行权 | 回到设计或登记 | 代替用户决定 |
+| `openspec_proposed` | change 已创建，合同尚未验证 | `openspec_validated` 或回到设计 | 执行 |
+| `openspec_validated` | 合同校验通过 | `frozen` 或 `design_only` | 执行 |
+| `frozen` | 设计已确认，协议 hash 固定；运行授权独立记录 | 授权后 preflight | 未授权运行；无记录改协议 |
+| `active` | 至少一个 run 已开始 | `completed`、blocked | 更换冻结语义 |
+| `completed` | run 已结束，等待复核 | 复核后 `research_state.py complete` | 未复核就下方向结论 |
+| `superseded` / `abandoned` | 被替代或放弃，记录原因 | 新问题建新 change | 重新当作 active；复用旧 run 身份 |
+| `no_active_plan` | 当前没有未结束计划 | 新计划 | 假装存在执行任务 |
 
 ## 运行状态
 
@@ -25,25 +21,24 @@
 
 | 运行状态 | 含义 | 允许的下一步 |
 | --- | --- | --- |
-| `not_started` | 已登记但没有启动 runner | preflight |
+| `not_started` | 已登记但没有启动 | preflight |
 | `preflight` | 廉价 kill、资源和语义检查中 | running 或 blocked |
-| `running` | runner 正在执行 | checkpoint/completed/interrupted/blocked |
+| `running` | 正在执行 | checkpointed/completed/interrupted/blocked |
 | `checkpointed` | 已留下可恢复进度 | resume/running/blocked |
-| `interrupted` | 进程退出但原因可核查 | resume/blocked/invalid-review |
-| `blocked` | 外部资源或内部错误阻止推进 | 修复后回到 preflight，或 abandoned |
-| `completed` | 输出完整生成，尚未完成科学复核 | reproducibility_review |
+| `interrupted` | 进程退出，原因可核查 | resume/blocked/invalid |
+| `blocked` | 外部资源或内部错误阻止推进 | 修复后回到 preflight，或放弃 |
+| `completed` | 输出完整，尚未科学复核 | 复核 |
 | `invalid` | 完整性、身份或语义失败 | 修复后新 run |
 
 ## 计划与运行的映射
 
-| 计划状态 | 允许的 run 状态 | 说明 |
-| --- | --- | --- |
-| `draft`, `grilling` | `not_started` | 保存草稿路径和未答问题；可暂无 change ID |
-| `design_only`, `awaiting_user`, `openspec_proposed`, `openspec_validated` | `not_started` | 可登记和验证，不能执行 |
-| `frozen` | `not_started`；已有执行授权后可为 `preflight`, `blocked` | 可以冻结但暂不运行 |
-| `active` | `preflight`, `running`, `checkpointed`, `interrupted`, `blocked`, `completed`, `invalid` | 至少一个 run 已开始，后续 run 可处于 preflight |
-| `completed` | `completed`, `invalid` | 所有 run 已结束，等待或完成复核 |
-| `superseded`, `abandoned` | 不得新建 run | 历史状态；新问题建新 change |
+| 计划状态 | 允许的 run 状态 |
+| --- | --- |
+| `draft` 到 `openspec_validated` 的设计状态 | `not_started` |
+| `frozen` | `not_started`；已授权后可为 `preflight`、`blocked` |
+| `active` | 任意运行状态 |
+| `completed` | `completed`、`invalid` |
+| `superseded`、`abandoned` | 不得新建 run |
 
 ## 事件与命令
 
@@ -70,28 +65,17 @@
 
 两处状态会自动变化，不需要命令：已冻结并授权的计划在它的运行开始后成为 `active`；主运行 `blocked` 时首页成为 `blocked`，运行继续后恢复。运行状态变化时，运行自己的下一动作成为首页的下一动作。
 
-## 正常路径
-
-```text
-idea -> context_audit -> grilling -> design_only/awaiting_user
-     -> openspec_proposed -> openspec_validated -> frozen -> preflight
-     -> active -> completed -> reproducibility_review -> direction_update
-     -> next_cycle
-```
-
-`draft`/`grilling` 阶段的条目可以暂无 change ID，以已有协议文件保存未决问题；稳定后登记。设计确认、协议冻结、运行授权分别记录。用户说“开始设计但不要做”时可以登记/确认/冻结设计，但不能启动 run。若关键假设改变，旧 change 标 `superseded` 并创建新 change，不在旧结果上覆盖。
-
-研究方向本身不在这条路径上，它先于任何计划：提出或改变方向时先查文献（[research-grill](../../research-grill/SKILL.md#方向转变先过文献关)），`freeze` 和 `direction` 两条命令在落档时核对。
+设计确认、协议冻结、运行授权分别记录。用户说“开始设计但不要做”时可以登记、确认、冻结设计，但不能启动 run。关键假设改变时旧 change 标 `superseded` 并新建 change，不在旧结果上覆盖。研究方向的讨论不受限制；改方向页或冻结改方向的设计时，`direction` 和 `freeze` 核对文献依据（见 [research-grill](../../research-grill/SKILL.md#方向转变先过文献关)）。
 
 ## 并行实验
 
-`ACTIVE_PLAN.md` 是唯一计划索引，但可以包含多个未结束条目；每个条目有独立 `experiment_id`、OpenSpec change、状态和用户决策。`CURRENT.md` 的 `current_plan` 指当前最需要推进的主条目，`active_changes` 可列出并行 change。每个并行条目必须拥有独立 run ID、输出目录、manifest、日志、代码/data/environment hash；共享资源只能通过显式锁和相同 hash 复用。不能用一个模糊的“当前实验”代表多个 runner。
+`ACTIVE_PLAN.md` 可以有多个未结束条目，各有独立 `experiment_id`、change、状态和用户决策；`CURRENT.md` 的 `current_plan` 指主条目。每个并行条目有独立的 run ID、输出目录、manifest 和日志，不能用一个模糊的“当前实验”代表多个 runner。
 
 ## 结果分支
 
-- `supported`：预注册主判决通过，限制和范围已写明。
-- `bounded`：只在模型/任务/预算/候选域等明确范围成立。
-- `refuted`：预注册反证条件满足，保留负结果并考虑 ADR。
-- `inconclusive`：统计功效或数据质量不足，不等于支持或否定。
-- `invalid`：输出错配、代码语义错误、身份不一致或完整性失败；先修复/重跑，不能作为负结果。
-- `superseded`：旧结果仍是真实观察，但已被更高质量或更近协议替代。
+- `supported`：预注册主判决通过。
+- `bounded`：只在明确的模型/任务/预算范围成立。
+- `refuted`：反证条件满足，保留负结果并考虑 ADR。
+- `inconclusive`：效应太小或数据质量不足，不等于支持或否定。
+- `invalid`：输出错配、语义错误、身份不一致或完整性失败；修复重跑，不能作为负结果。
+- `superseded`：旧结果仍是真实观察，但已被更好的结果替代。

@@ -2,9 +2,7 @@
 
 <!-- Adapted from https://github.com/mattpocock/skills, tuned for a CS/ML research repo. -->
 
-ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
-
-Create the `docs/adr/` directory lazily — only when the first ADR is needed.
+ADRs live in `docs/adr/` (created lazily) with sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
 
 ## Template
 
@@ -14,7 +12,7 @@ Create the `docs/adr/` directory lazily — only when the first ADR is needed.
 {1-3 sentences: what's the context, what did we decide, and why.}
 ```
 
-That's it. An ADR can be a single paragraph. The value is in recording *that* a decision was made and *why* — not in filling out sections.
+An ADR can be a single paragraph: the value is recording *that* a decision was made and *why*.
 
 ## Optional sections
 
@@ -31,22 +29,9 @@ Scan `docs/adr/` for the highest existing number and increment by one.
 
 ## When to offer an ADR
 
-All three of these must be true:
+Only when the three criteria in [SKILL.md](./SKILL.md#offer-adrs-sparingly) all hold.
 
-1. **Hard to reverse** — the cost of changing your mind later is meaningful
-2. **Surprising without context** — a future reader will look at the code (or the paper) and wonder "why on earth did they do it this way?"
-3. **The result of a real trade-off** — there were genuine alternatives and you picked one for specific reasons
-
-If a decision is easy to reverse, skip it — you'll just reverse it. If it's not surprising, nobody will wonder why. If there was no real alternative, there's nothing to record beyond "we did the obvious thing."
-
-### What qualifies — engineering
-
-- **Architectural shape.** "Rerankers are pluggable behind a single interface." "Retrieval and reranking are decoupled."
-- **Technology choices that carry lock-in.** Backbone model, eval harness, benchmark suite versions. Not every library — just the ones that would take weeks to swap out.
-- **Deliberate deviations from the obvious path.** Anything where a reasonable reader would assume the opposite. These stop the next person from "fixing" something that was deliberate.
-- **Constraints not visible in the code.** "Evals must run on a single 24GB GPU." "The camera-ready is frozen; its tex directory is archive-only."
-
-### What qualifies — research (the categories that get re-litigated without a record)
+### Research categories that get re-litigated without a record
 
 - **Evaluation-protocol decisions.** How padding is handled, seed policy, which split, CI clustering unit (per-question vs per-image), multiple-comparison policy. These silently change every downstream number.
 - **Hyperparameter freezes.** "temperature = 0.7, frozen after the pilot sweep" — with the evidence path. Prevents endless re-tuning and post-hoc cherry-picking.
