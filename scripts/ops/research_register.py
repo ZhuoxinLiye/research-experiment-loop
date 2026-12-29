@@ -68,15 +68,15 @@ TEMPLATES = {
 
 ## 对照
 
-【待填】正对照（必须能移动指标的操作）与负对照。
+【待填】主比较需要的基线。额外的控制条件（正对照或负对照）除主比较外默认最多一个，只在它能排除单独就可能翻转主判决的风险时加；不加时写“不加”和一句理由。
 
 ## 统计
 
-【待填】分析单位、配对关系、聚簇单位、置信区间算法与重抽样次数、多重比较口径、可检出的最小效应。
+【待填】分析单位、配对关系、判定看哪个数。默认直接报告数值和差值；置信区间、重抽样、多重比较校正不是必填，用到时写明算法。
 
 ## 混杂与替代解释
 
-【待填】至少一个候选混杂，以及设计如何排除它。
+【待填】候选混杂分诊：单独就能造出或抹掉预期大小效应的，写明怎样控制（计入上面的控制条件名额）；其余各写一行，标“已知、暂不控制”，不另开实验。
 
 ## 先例
 
@@ -169,15 +169,15 @@ TEMPLATES = {
 
 ## Controls
 
-[TO FILL] A positive control (a manipulation that must move the metric) and a negative control.
+[TO FILL] Baselines the main comparison needs. Beyond the main comparison, at most one extra control condition (positive or negative) by default, added only if it rules out a risk that could flip the main verdict on its own; if none, write "none" and one line why.
 
 ## Statistics
 
-[TO FILL] Unit of analysis, pairing, clustering unit, interval method and resamples, multiple-comparison policy, minimum detectable effect.
+[TO FILL] Unit of analysis, pairing, which number decides. By default report values and differences directly; interval methods, resampling and multiple-comparison correction are optional — state the method when used.
 
 ## Confounds and alternative explanations
 
-[TO FILL] At least one candidate confound and how the design excludes it.
+[TO FILL] Triage the candidates: one that alone could produce or erase an effect of the expected size gets a control (counted in the control budget above); every other one gets a single line marked "known, not controlled" and no extra experiment.
 
 ## Prior work
 

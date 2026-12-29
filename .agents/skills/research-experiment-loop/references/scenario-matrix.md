@@ -25,7 +25,7 @@
 | 结果存在但 code/config hash 不同 | 新 run 或 `invalid` | 分离身份，按合同重新跑/标记不可比 | 覆盖 manifest | [`document-contracts.md`](document-contracts.md) |
 | 预注册分支没有覆盖结果 | `inconclusive` / design defect | 记录未识别结果，回到 grill 再决定 | 事后挑最接近的分支 | [`grilling`](../../grilling/SKILL.md) |
 | 指标显著但机制指标不支持 | `bounded` 或 `inconclusive` | 区分 endpoint 与 mechanism claim | 自动宣称机制成立 | [`result-brief-template.md`](result-brief-template.md) |
-| endpoint 变化但 CI 跨零 | `inconclusive`/`bounded` | 报效应和 CI，检查功效和聚类单位 | 写“稳定提升” | [`result-brief-template.md`](result-brief-template.md) |
+| endpoint 变化但小于预设阈值，或各种子方向不一致 | `inconclusive`/`bounded` | 报效应大小和种子间的差异，判断加样本还是换一个更强的干预 | 写“稳定提升” | [`result-brief-template.md`](result-brief-template.md) |
 | 负结果 | `refuted` 或 `bounded` | 更新 CLAIM/ADR，写停止条件和范围 | 只保留好看的格子 | [`document-contracts.md`](document-contracts.md) |
 | 结果无效 | `invalid` | 修复协议/实现，重新 register/run | 当作负结果或支持 | [`execution-and-reproducibility.md`](execution-and-reproducibility.md) |
 | 结果被更高质量结果替代 | `superseded` | 两份结果保留，更新链接和当前判决 | 删除旧证据 | [`document-contracts.md`](document-contracts.md) |

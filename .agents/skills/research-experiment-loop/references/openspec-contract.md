@@ -23,7 +23,7 @@ openspec instructions tasks --change <stable-slug>
 
 - `proposal.md`：why、decision problem、what changes、non-goals、success/falsification；
 - `specs/<capability>/spec.md`：至少一个 `## ADDED/MODIFIED/REMOVED/RENAMED Requirements` delta；每个 requirement 至少一个 `#### Scenario:`，用 WHEN/THEN 写可验证行为；
-- `design.md`：hypotheses、比较臂和公平性、控制、统计单位/聚类/CI/多重比较、confounds、novelty、实现语义、成本、数据切分、seed、预期 artifacts、失败分支；
+- `design.md`：hypotheses、主比较和公平性、控制（除主比较外默认最多一个额外控制条件）、分析单位与配对（区间统计按需）、confounds 分诊（需控制的与“已知、暂不控制”的）、novelty、实现语义、成本、数据切分、seed、预期 artifacts、失败分支；
 - `tasks.md`：每项使用 `- [ ] X.Y ...`，可以由命令、测试、完整性脚本或文档检查验证。
 
 需要时增加 `observation.md`（预注册后的直接观察）、`result.md`（复核后的判决/限制/方向影响）和 `README.md`（入口链接）。不能只写 proposal/design/tasks 而跳过 spec delta；否则严格校验会失败。
