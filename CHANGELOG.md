@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+Experiment design and result writing are less defensive (design principle 17).
+
+Changed
+
+- Confounds are triaged: only one that alone could produce or erase an effect of the expected size gets a control; beyond the main comparison at most one extra control condition by default, more only with the user's agreement; the rest are listed in one line as "known, not controlled" and spawn no ablation (`grilling`, `research-grill`, `research-experiment-plan`, registration templates).
+- Interval statistics (confidence intervals, bootstrap, multiple-comparison correction, power analysis) are no longer required by default; numbers and differences are reported directly. The review audit, R3 definition, scenario matrix and handoff template check intervals only when the protocol uses them.
+- The registration template no longer requires both a positive and a negative control.
+- Result brief: the "overclaims that must not go into the paper" item is removed; the next step favours a bolder hypothesis or extension, and a new direction action `extend` is added.
+
 ## 0.2.0 (2026-12-17)
 
 The suite can now be installed into a project other than the one it grew in.

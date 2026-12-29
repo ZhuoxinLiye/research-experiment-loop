@@ -40,7 +40,7 @@
 - budget / keep ratio:
 - layer / feature space / scorer:
 - seed / repetitions / clustering unit:
-- primary metrics and CI/bootstrap rule:
+- primary metrics and comparison rule (interval method, if any):
 - stop or decision rules:
 
 ## Evidence ledger
